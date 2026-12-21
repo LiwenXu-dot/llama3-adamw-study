@@ -1,0 +1,38 @@
+{
+  "exp1a_final_avg_grad_l1": {
+    "AdamW_const_wd": 6.3357,
+    "AdamW_theory": 6.2614,
+    "Adam_L2": 8.6231,
+    "SGD_Momentum": 7.7807
+  },
+  "exp1a_loglog_slopes": {
+    "AdamW_const_wd": -0.7678,
+    "AdamW_theory": -0.7812,
+    "Adam_L2": -0.6954,
+    "SGD_Momentum": -0.4036
+  },
+  "exp1b_final": {
+    "AdamW": {
+      "x_linf": 2.0,
+      "grad_l2": 1016.7712,
+      "kkt_res": 0.002028
+    },
+    "Adam_L2": {
+      "x_linf": 7.7716,
+      "grad_l2": 22.5468,
+      "kkt_res": -275.584781
+    }
+  },
+  "exp1c_best": {
+    "AdamW": {
+      "eta": 0.01,
+      "lambda": 0.01,
+      "val_loss": 2.6091
+    },
+    "Adam_L2": {
+      "eta": 0.01,
+      "lambda": 0.0001,
+      "val_loss": 2.62
+    }
+  }
+}

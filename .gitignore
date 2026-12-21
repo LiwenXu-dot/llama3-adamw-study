@@ -1,0 +1,34 @@
+# Paper manuscript, LaTeX sources, QA artifacts & internal handover docs (local only)
+paper/
+paper_ssot/
+AGENTS.md
+
+# Third-party reference papers & LaTeX sources (do not redistribute)
+refs/
+papers/
+
+# Archived historical smoke/pilot/trial logs
+archive/
+
+# Raw datasets & cached token arrays (auto-downloaded by src/data_utils.py)
+data/
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Model checkpoints & temporary outputs
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

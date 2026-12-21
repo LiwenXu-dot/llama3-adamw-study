@@ -1,0 +1,24 @@
+{
+  "config": {
+    "vocab_size": 8192,
+    "d_model": 384,
+    "n_layers": 6,
+    "n_heads": 6,
+    "n_kv_heads": 2,
+    "d_ff": 1024,
+    "seq_len": 256,
+    "rope_theta": 10000.0,
+    "norm_eps": 1e-05,
+    "tie_embeddings": false
+  },
+  "params": {
+    "total_params": 15733632,
+    "total_params_m": 15.7336,
+    "embedding_params": 3145728,
+    "lm_head_params": 3145728,
+    "hidden_2d_params": 9437184,
+    "rmsnorm_params": 4992
+  },
+  "fp32_weights_mb": 60.02,
+  "adamw_states_fp32_mb": 120.04
+}
