@@ -70,7 +70,7 @@ def plot_fig1():
     # (a) Exp 1A: Time-averaged l1 gradient norm (log-log) + -1/4 reference slope
     ax = axes[0]
     method_meta = [
-        ("AdamW_theory", "AdamW (理论匹配)", COLORS["adamw"], "-"),
+        ("AdamW_theory", "AdamW (理论阶数调度)", COLORS["adamw"], "-"),
         ("AdamW_const_wd", r"AdamW (常数 $\lambda=0.1$)", COLORS["adamw_alt"], "-."),
         ("Adam_L2", r"Adam-$L_2$ ($\lambda=0.1$)", COLORS["adam_l2"], "-"),
         ("SGD_Momentum", "SGD+Momentum", COLORS["sgdm"], ":"),
@@ -341,7 +341,7 @@ def plot_fig4():
     ax = axes[1]
     for opt, label, col, ls in [
         ("adamw", "AdamW", COLORS["adamw"], "-"),
-        ("adam_l2", r"Adam-$L_2$", COLORS["adam_l2"], "--"),
+        ("adam_l2", r"Adam-$L_2$ ($\lambda=0.1$)", COLORS["adam_l2"], "--"),
         ("muon_adamw", "Muon+AdamW", COLORS["muon_adamw"], "-."),
     ]:
         p = os.path.join(RESULTS_DIR, f"exp2_diag_{opt}_seed42.csv")
@@ -423,11 +423,25 @@ def plot_fig6():
 
     fig, axes = plt.subplots(1, 2, figsize=(10.2, 4.0))
 
-    # (a) Controlled 25x gradient spike recovery (steps 550-900)
+    # (a) Normal training without spike: beta2=0.95 vs beta2=0.999
     ax = axes[0]
+    for path, lbl, col, ls in [
+        (p_base, r"$\beta_2 = 0.95$（常态基线）", COLORS["adamw"], "-"),
+        (p_b999, r"$\beta_2 = 0.999$（常态对照）", COLORS["adam_l2"], "--"),
+    ]:
+        if os.path.exists(path):
+            d = pd.read_csv(path)
+            d = d[d["step"] >= 200]
+            ax.plot(d["step"], d["val_ppl"], color=col, linestyle=ls, label=lbl)
+    ax.set_xlabel("迭代步数 $k$")
+    ax.set_ylabel("验证集困惑度（Val PPL）")
+    ax.set_title("(a) 无尖峰常态训练对比（验证困惑度）")
+    ax.legend(frameon=True, framealpha=0.9, loc="upper right", fontsize=8.5)
+
+    # (b) Controlled 25x gradient spike recovery (steps 550-900)
+    ax = axes[1]
     d95 = pd.read_csv(p95)
     d999 = pd.read_csv(p999)
-    # Smooth train loss slightly (rolling 7) for legibility while showing exact val_ppl markers
     v95 = d95.dropna(subset=["val_ppl"])
     v999 = d999.dropna(subset=["val_ppl"])
     ax.plot(v95["step"], v95["val_ppl"], color=COLORS["adamw"], marker="o", markersize=3.2, label=r"$\beta_2 = 0.95$（Llama 3 惯例）")
@@ -435,12 +449,11 @@ def plot_fig6():
     ax.axvline(600, color=COLORS["ref"], linestyle=":", linewidth=1.3, label="第 600 步注入 25 倍梯度尖峰")
     ax.set_xlabel("迭代步数 $k$（局部窗口 550–900）")
     ax.set_ylabel("验证集困惑度（Val PPL）")
-    ax.set_title("(a) 可控梯度尖峰冲击与二阶矩恢复对比")
+    ax.set_title("(b) 可控 25 倍梯度尖峰冲击与恢复对比")
     ax.set_xlim(550, 900)
     ax.legend(frameon=True, framealpha=0.9, loc="upper right", fontsize=8.0)
 
-    # Inset in open middle-right whitespace showing pure adaptive scaling 1/(sqrt(v_hat)+eps)
-    # normalized to step 595 (dividing out lr(k) so cosine decay does not confound the spike shock)
+    # Inset showing pure adaptive scaling 1/(sqrt(v_hat)+eps) normalized to step 595
     axins = ax.inset_axes([0.46, 0.36, 0.50, 0.34])
     ad95 = d95["mean_eff_step"] / d95["lr"]
     ad999 = d999["mean_eff_step"] / d999["lr"]
@@ -449,28 +462,10 @@ def plot_fig6():
     axins.plot(d95["step"], ad95 / pre95, color=COLORS["adamw"], linewidth=1.4)
     axins.plot(d999["step"], ad999 / pre999, color=COLORS["adam_l2"], linestyle="--", linewidth=1.4)
     axins.axvline(600, color=COLORS["ref"], linestyle=":", linewidth=1.0)
-    axins.set_xlim(585, 850)
+    axins.set_xlim(585, 700)
     axins.set_title("相对自适应缩放 $(1/\\sqrt{\\hat{v}_k})$", fontsize=7.5, pad=2)
     axins.tick_params(labelsize=7.0)
     axins.grid(True, alpha=0.25)
-
-    # (b) Engineering ablations (grouping + LR schedule + beta2)
-    ax = axes[1]
-    ab_items = [
-        (p_base, "标准 AdamW（2D 分组 + 预热/余弦）", COLORS["adamw"], "-"),
-        (p_all, "全参数衰减（含 RMSNorm 与 Embedding）", COLORS["adam_l2"], "--"),
-        (p_const, "无预热恒定学习率", COLORS["amber"], "-."),
-        (p_b999, r"常规 $\beta_2 = 0.999$（无尖峰）", COLORS["plum"], ":"),
-    ]
-    for path, lbl, col, ls in ab_items:
-        if os.path.exists(path):
-            d = pd.read_csv(path)
-            d = d[d["step"] >= 200]
-            ax.plot(d["step"], d["val_ppl"], color=col, linestyle=ls, label=lbl)
-    ax.set_xlabel("迭代步数 $k$")
-    ax.set_ylabel("验证集困惑度（Val PPL）")
-    ax.set_title("(b) Llama 3 工程策略消融实验（验证困惑度）")
-    ax.legend(frameon=True, framealpha=0.9, loc="upper right", fontsize=8.0)
 
     plt.tight_layout()
     out = os.path.join(FIGURES_DIR, "fig6_ablations.pdf")
