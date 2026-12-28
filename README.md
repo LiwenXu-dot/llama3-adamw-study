@@ -16,7 +16,7 @@ llama3-adamw-study/
 |-- results/                 # 全部正式实验 CSV 日志、model_spec.json 与定量汇总 JSON
 |-- figures/                 # 6 组矢量 PDF 插图
 |-- requirements.txt         # Python 依赖列表
-\-- .gitignore               # 排除本地论文稿件、原始语料缓存与历史试错日志
+\-- .gitignore
 ```
 
 ## 实验 2 核心结果速览（Mini-Llama 3，15.73M，WikiText-2，3 种子均值 ± 标准差）
