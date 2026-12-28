@@ -1,6 +1,6 @@
 # 面向大语言模型预训练的 AdamW 优化算法仿真实验代码
 
-本仓库为课程论文《面向大语言模型预训练的 AdamW 优化算法：解耦机制、非凸收敛性分析与 Mini-Llama 仿真验证》的配套仿真代码、原始实验日志与矢量插图。全部语言模型实验在单卡 **NVIDIA GeForce RTX 3060 Laptop GPU（6 GB 专用显存）** 上采用 BF16 混合精度与 FP32 主权重/优化器状态完成。
+本仓库提供课程论文《面向大语言模型预训练的 AdamW 优化算法：解耦机制、非凸收敛性分析与 Mini-Llama 仿真验证》的配套仿真代码与原始实验日志。全部语言模型实验在单卡 **NVIDIA GeForce RTX 3060 Laptop GPU（6 GB 专用显存）** 上采用 BF16 混合精度与 FP32 主权重/优化器状态完成。
 
 ## 目录结构
 
@@ -11,10 +11,9 @@ llama3-adamw-study/
 |   |-- data_utils.py        # WikiText-2 自动下载预处理与独立 8,192 词表 BPE 分词器
 |   |-- model_mini_llama.py  # 15.73M 参数 Mini-Llama 3（Pre-RMSNorm / RoPE / GQA / SwiGLU）
 |   |-- optimizers.py        # AdamW / Adam-L2 / SGD+Momentum / Muon+AdamW 优化器实现
-|   |-- train_mini_llama.py  # 实验 2、实验 3 训练与诊断主脚本（支持 --resume 断点续跑）
-|   \-- plot_figures.py      # 读取 results/*.csv 统一导出 figures/fig1..fig6.pdf
+|   |-- train_mini_llama.py  # 实验 2、实验 3 训练与诊断主脚本（默认跳过已完成的训练）
+|   \-- plot_figures.py      # 读取 results/*.csv，在本地生成插图
 |-- results/                 # 全部正式实验 CSV 日志、model_spec.json 与定量汇总 JSON
-|-- figures/                 # 6 组矢量 PDF 插图
 |-- requirements.txt         # Python 依赖列表
 \-- .gitignore
 ```
@@ -30,6 +29,8 @@ llama3-adamw-study/
 | Muon+AdamW（混合对照） | `81.43 ± 0.60` | `866.7` | `2.1575 ± 0.0573` | `450.0` | `1.18 GB` |
 
 ## 快速复现
+
+实验 2、3 默认启用 `--resume`。主 CSV 的末步达到目标步数时跳过该次训练，未完成的训练从头开始。仓库已附完整日志，如需重新训练，请先备份 `results/`，再为对应训练命令追加 `--no-resume`，同名日志会被覆盖。
 
 ```bash
 pip install -r requirements.txt

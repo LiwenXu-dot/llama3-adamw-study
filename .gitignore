@@ -1,6 +1,7 @@
 # Paper manuscript, LaTeX sources, QA artifacts & internal handover docs (local only)
 paper/
 paper_ssot/
+figures/
 AGENTS.md
 
 # Third-party reference papers & LaTeX sources (do not redistribute)
